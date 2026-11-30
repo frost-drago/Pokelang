@@ -1,0 +1,79 @@
+// FizzBuzz where the type chart does the counting.
+//   fizz counter (period 3): water -> grass -> fire -> water
+//   buzz counter (period 5): water -> grass -> fire -> rock -> ground -> water
+// Each arrow is a super-effective hit. A counter is "on" when it's water.
+
+// Markers: only their types matter
+grass int chikorita = 0;
+fire int charmander = 0;
+water int squirtle = 0;
+rock int nosepass = 0;
+ground int diglett = 0;
+
+// Both counters start on water (number = 0)
+water int fizz_state = 0;
+water int buzz_state = 0;
+
+// Fire beats grass, so Fizz + Buzz comes out as fire
+grass string fizz_text = "Fizz";
+fire string buzz_text = "Buzz";
+
+grind (normal int number = 1 to 100)
+{
+    // Advance fizz: whichever marker beats the current type takes over
+    encounter (fizz_state @< charmander)        // fire beats grass
+    {
+        fizz_state = charmander;
+    }
+    reencounter (fizz_state @< squirtle)        // water beats fire
+    {
+        fizz_state = squirtle;
+    }
+    flee                                        // grass beats water
+    {
+        fizz_state = chikorita;
+    }
+
+    // Advance buzz: same idea, checked from most specific to least specific
+    encounter (buzz_state @< charmander)        // fire beats grass
+    {
+        buzz_state = charmander;
+    }
+    reencounter (buzz_state @< nosepass)        // rock beats fire
+    {
+        buzz_state = nosepass;
+    }
+    reencounter (buzz_state @< diglett)         // ground beats rock (fire already handled)
+    {
+        buzz_state = diglett;
+    }
+    reencounter (buzz_state @< squirtle)        // water beats ground (fire, rock handled)
+    {
+        buzz_state = squirtle;
+    }
+    flee                                        // grass beats water
+    {
+        buzz_state = chikorita;
+    }
+
+    // Decide by type, never by value
+    encounter (same_type(fizz_state, squirtle))
+    {
+        encounter (same_type(buzz_state, squirtle))
+        {
+            cry(fizz_text + buzz_text);
+        }
+        flee
+        {
+            cry(fizz_text);
+        }
+    }
+    reencounter (same_type(buzz_state, squirtle))
+    {
+        cry(buzz_text);
+    }
+    flee
+    {
+        cry(number);
+    }
+}

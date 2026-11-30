@@ -1,0 +1,17 @@
+// No battle(), so the whole file is one big battle.
+grass/poison int bulbasaur = 1;
+fire int charmander = 4;
+water int squirtle = 7;
+box int starters = [bulbasaur, charmander, squirtle];
+
+grind (int member in starters)
+{
+  cry(member);
+}
+
+encounter (charmander > squirtle)
+  cry(charmander);
+reencounter (charmander == squirtle)
+  cry(squirtle);
+flee
+  cry(bulbasaur + charmander * squirtle);

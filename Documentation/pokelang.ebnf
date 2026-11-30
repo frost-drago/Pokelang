@@ -1,0 +1,109 @@
+(* Pokemon-type language: EBNF draft 1
+
+   Notation:  [ x ] optional    { x } zero or more    ( x | y ) grouping
+   UPPERCASE names are token kinds from lexer.py; quoted text is an exact lexeme.
+
+   This grammar describes shape only. Everything the rules sheet labels
+   SEMANTIC ERROR or RUNTIME ERROR is checked after parsing, not here.          *)
+
+
+(* ---------- program structure ---------- *)
+
+program            = { top_level_item } END_OF_FILE ;
+top_level_item     = move_definition | battle_definition | statement ;
+
+move_definition    = return_type "move" IDENTIFIER "(" [ parameter_list ] ")" block ;
+return_type        = DATATYPE | "none" ;
+parameter_list     = parameter { "," parameter } ;
+parameter          = DATATYPE IDENTIFIER ;
+
+battle_definition  = "battle" "(" ")" block ;
+
+block              = "{" { statement } "}" ;
+
+
+(* ---------- statements ---------- *)
+
+statement          = declaration | embedded_statement ;
+
+declaration        = variable_declaration | box_declaration ;
+
+(* A body without braces must be an embedded_statement, never a declaration. *)
+embedded_statement = block
+                   | assignment_statement
+                   | call_statement
+                   | cry_statement
+                   | tera_statement
+                   | deposit_statement
+                   | encounter_statement
+                   | while_standing_statement
+                   | grind_statement
+                   | run_away_statement
+                   | pass_turn_statement
+                   | recall_statement ;
+
+variable_declaration = poke_type DATATYPE IDENTIFIER "=" expression ";" ;
+poke_type            = POKE_TYPE [ "/" POKE_TYPE ] ;
+
+box_declaration      = "box" DATATYPE IDENTIFIER "=" box_literal ";" ;
+box_literal          = "[" [ argument_list ] "]" ;
+
+assignment_statement = assignment_target assignment_operator expression ";" ;
+assignment_target    = IDENTIFIER [ "[" expression "]" ] ;
+assignment_operator  = "=" | "+=" | "-=" | "*=" | "/=" | "%=" ;
+call_statement       = ( move_call | withdraw_call ) ";" ;
+
+cry_statement        = "cry" "(" expression ")" ";" ;
+
+(* Single type only: a dual type here is a syntax error. *)
+tera_statement       = "tera" "(" IDENTIFIER "," POKE_TYPE ")" ";" ;
+deposit_statement    = "deposit" "(" IDENTIFIER "," expression ")" ";" ;
+
+(* "reencounter" and "flee" attach to the nearest unmatched "encounter". *)
+encounter_statement  = "encounter" "(" expression ")" embedded_statement
+                       { "reencounter" "(" expression ")" embedded_statement }
+                       [ "flee" embedded_statement ] ;
+
+while_standing_statement = "while_standing" "(" expression ")" embedded_statement ;
+
+grind_statement      = "grind" "(" grind_header ")" embedded_statement ;
+grind_header         = poke_type DATATYPE IDENTIFIER "=" expression "to" expression
+                     | DATATYPE IDENTIFIER "in" IDENTIFIER ;
+
+run_away_statement   = "run_away" ";" ;
+pass_turn_statement  = "pass_turn" ";" ;
+recall_statement     = "recall" [ expression ] ";" ;
+
+
+(* ---------- expressions, lowest precedence first ---------- *)
+
+expression           = logic_or ;
+logic_or             = logic_and { "||" logic_and } ;
+logic_and            = comparison { "&&" comparison } ;
+comparison           = additive { comparison_operator additive } ;
+comparison_operator  = "==" | "!=" | "<" | "<=" | ">" | ">="
+                     | TYPE_OPERATOR ; (* @== @!= @< @<= @> @>= *)
+additive             = multiplicative { ( "+" | "-" ) multiplicative } ;
+multiplicative       = unary { ( "*" | "/" | "%" ) unary } ;
+unary                = ( "!" | "-" ) unary | power ;
+power                = primary [ "**" unary ] ; (* right-associative *)
+
+primary              = literal
+                     | variable_reference
+                     | move_call
+                     | builtin_call
+                     | "(" expression ")" ;
+
+variable_reference   = IDENTIFIER [ "[" expression "]" ] ;
+move_call            = IDENTIFIER "(" [ argument_list ] ")" ;
+argument_list        = expression { "," expression } ;
+
+builtin_call         = "catch" "(" ")"
+                     | ( "to_string" | "to_int" | "to_float" ) "(" expression ")"
+                     | "same_type" "(" expression "," expression ")"
+                     | "count" "(" IDENTIFIER ")"
+                     | withdraw_call ;
+withdraw_call        = "withdraw" "(" IDENTIFIER "," expression ")" ;
+
+literal              = INT_LITERAL | FLOAT_LITERAL | CHAR_LITERAL | STRING_LITERAL
+                     | "Hit" | "Miss" ;

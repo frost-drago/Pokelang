@@ -1,0 +1,4 @@
+fire int charmander = 3;
+water int squirtle = -4;
+charmander a@ squirtle;
+same_type();

@@ -1,0 +1,153 @@
+// Pokemon-type language: LALR(1) grammar for Lark.
+//
+// This is pokelang.ebnf (draft 1) written out for an LR parser generator.
+// Rule names follow the EBNF. There is one deliberate change: the dangling-flee
+// rewrite in the "statements" section. It accepts exactly the same programs,
+// but leaves the LALR(1) table with zero conflicts instead of four.
+//
+// Lark notation used here:
+//   rule : a b         sequence            a | b       alternative
+//   x*                 zero or more        [x]         optional (missing -> None)
+//   ?rule              if the rule matched exactly one child, use that child
+//                      directly instead of wrapping it (keeps the tree small)
+//   _rule / _TOKEN     always spliced into the parent / never kept in the tree
+//   -> name            give this alternative its own node name
+//
+// Terminals are not defined here. They all come from lexer.py; poke_parser.py
+// maps each lexer token to one of the names declared at the bottom of this file.
+
+
+// ---------- program structure ----------
+
+program             : _top_level_item*
+_top_level_item     : move_definition | battle_definition | _statement
+
+move_definition     : return_type _MOVE IDENTIFIER _LEFT_PAREN [parameter_list] _RIGHT_PAREN block
+?return_type        : DATATYPE | NONE
+parameter_list      : parameter (_COMMA parameter)*
+parameter           : DATATYPE IDENTIFIER
+
+battle_definition   : _BATTLE _LEFT_PAREN _RIGHT_PAREN block
+
+block               : _LEFT_BRACE _statement* _RIGHT_BRACE
+
+
+// ---------- statements ----------
+
+_statement          : _declaration | embedded_statement
+_declaration        : variable_declaration | box_declaration
+
+// Dangling-flee rewrite. The EBNF says "reencounter" and "flee" attach to the
+// nearest unmatched "encounter". To encode that without conflicts, statements
+// are split in two:
+//   matched   = every encounter inside it already has its flee
+//   unmatched = some encounter inside it is still open (no flee yet)
+// Only a matched statement may sit between an encounter and its
+// reencounter/flee, so a flee can never be claimed by an outer encounter while
+// an inner one is still open. A body without braces is still only ever an
+// embedded statement, never a declaration, as in the EBNF.
+?embedded_statement : matched_statement | unmatched_statement
+
+?matched_statement  : _simple_statement
+                    | encounter_prefix matched_statement _FLEE matched_statement             -> encounter_with_flee
+                    | _WHILE_STANDING _LEFT_PAREN expression _RIGHT_PAREN matched_statement   -> while_standing_statement
+                    | _GRIND _LEFT_PAREN grind_header _RIGHT_PAREN matched_statement          -> grind_statement
+
+?unmatched_statement : encounter_prefix embedded_statement                                    -> encounter_without_flee
+                    | encounter_prefix matched_statement _FLEE unmatched_statement           -> encounter_with_flee
+                    | _WHILE_STANDING _LEFT_PAREN expression _RIGHT_PAREN unmatched_statement -> while_standing_statement
+                    | _GRIND _LEFT_PAREN grind_header _RIGHT_PAREN unmatched_statement        -> grind_statement
+
+// "encounter (condition)" followed by zero or more "<body> reencounter (condition)".
+// Left-recursive on purpose: LR parsers handle left recursion with no extra stack.
+encounter_prefix    : _ENCOUNTER _LEFT_PAREN expression _RIGHT_PAREN                                 -> encounter_first_condition
+                    | encounter_prefix matched_statement REENCOUNTER _LEFT_PAREN expression _RIGHT_PAREN -> encounter_next_condition
+
+_simple_statement   : block
+                    | assignment_statement
+                    | call_statement
+                    | cry_statement
+                    | tera_statement
+                    | deposit_statement
+                    | run_away_statement
+                    | pass_turn_statement
+                    | recall_statement
+
+variable_declaration : poke_type DATATYPE IDENTIFIER ASSIGN expression _SEMICOLON
+poke_type           : POKE_TYPE [SLASH POKE_TYPE]
+
+box_declaration     : _BOX DATATYPE IDENTIFIER ASSIGN box_literal _SEMICOLON
+box_literal         : _LEFT_BRACKET [argument_list] _RIGHT_BRACKET
+
+assignment_statement : assignment_target _assignment_operator expression _SEMICOLON
+assignment_target   : IDENTIFIER [_LEFT_BRACKET expression _RIGHT_BRACKET]
+_assignment_operator : ASSIGN | PLUS_ASSIGN | MINUS_ASSIGN | STAR_ASSIGN | SLASH_ASSIGN | PERCENT_ASSIGN
+call_statement      : (move_call | withdraw_call) _SEMICOLON
+
+cry_statement       : _CRY _LEFT_PAREN expression _RIGHT_PAREN _SEMICOLON
+
+// Single type only: a dual type here is a syntax error.
+tera_statement      : _TERA _LEFT_PAREN IDENTIFIER _COMMA POKE_TYPE _RIGHT_PAREN _SEMICOLON
+deposit_statement   : _DEPOSIT _LEFT_PAREN IDENTIFIER _COMMA expression _RIGHT_PAREN _SEMICOLON
+
+grind_header        : poke_type DATATYPE IDENTIFIER ASSIGN expression _TO expression  -> grind_range_header
+                    | DATATYPE IDENTIFIER _IN IDENTIFIER                              -> grind_box_header
+
+run_away_statement  : _RUN_AWAY _SEMICOLON
+pass_turn_statement : _PASS_TURN _SEMICOLON
+recall_statement    : _RECALL [expression] _SEMICOLON
+
+
+// ---------- expressions, lowest precedence first ----------
+
+?expression         : logic_or
+?logic_or           : logic_and (OR logic_and)*
+?logic_and          : comparison (AND comparison)*
+?comparison         : additive (_comparison_operator additive)*
+_comparison_operator : EQUAL | NOT_EQUAL | LESS | LESS_EQUAL | GREATER | GREATER_EQUAL
+                    | TYPE_OPERATOR   // @== @!= @< @<= @> @>=
+?additive           : multiplicative ((PLUS | MINUS) multiplicative)*
+?multiplicative     : unary ((STAR | SLASH | PERCENT) unary)*
+?unary              : (BANG | MINUS) unary            -> unary_operation
+                    | power
+?power              : primary
+                    | primary POWER unary             -> power_operation   // right-associative
+
+?primary            : literal
+                    | variable_reference
+                    | move_call
+                    | _builtin_call
+                    | _LEFT_PAREN expression _RIGHT_PAREN
+
+variable_reference  : IDENTIFIER [_LEFT_BRACKET expression _RIGHT_BRACKET]
+move_call           : IDENTIFIER _LEFT_PAREN [argument_list] _RIGHT_PAREN
+argument_list       : expression (_COMMA expression)*
+
+_builtin_call       : catch_call | cast_call | same_type_call | count_call | withdraw_call
+catch_call          : _CATCH _LEFT_PAREN _RIGHT_PAREN
+cast_call           : (TO_STRING | TO_INT | TO_FLOAT) _LEFT_PAREN expression _RIGHT_PAREN
+same_type_call      : _SAME_TYPE _LEFT_PAREN expression _COMMA expression _RIGHT_PAREN
+count_call          : _COUNT _LEFT_PAREN IDENTIFIER _RIGHT_PAREN
+withdraw_call       : _WITHDRAW _LEFT_PAREN IDENTIFIER _COMMA expression _RIGHT_PAREN
+
+literal             : INT_LITERAL | FLOAT_LITERAL | CHAR_LITERAL | STRING_LITERAL | HIT | MISS
+
+
+// ---------- terminals (produced by lexer.py, mapped in poke_parser.py) ----------
+
+// token kinds that carry their own text
+%declare IDENTIFIER INT_LITERAL FLOAT_LITERAL CHAR_LITERAL STRING_LITERAL
+%declare POKE_TYPE DATATYPE TYPE_OPERATOR
+
+// keywords: the ones without "_" are kept because their text or position matters
+%declare _MOVE _RECALL NONE _ENCOUNTER REENCOUNTER _FLEE _WHILE_STANDING _GRIND
+%declare _RUN_AWAY _PASS_TURN HIT MISS _CRY _CATCH _BATTLE TRADE _TERA _SAME_TYPE
+%declare TO_STRING TO_INT TO_FLOAT _TO _IN _BOX _DEPOSIT _WITHDRAW _COUNT
+
+// operators
+%declare ASSIGN PLUS_ASSIGN MINUS_ASSIGN STAR_ASSIGN SLASH_ASSIGN PERCENT_ASSIGN
+%declare EQUAL NOT_EQUAL LESS LESS_EQUAL GREATER GREATER_EQUAL AND OR BANG
+%declare PLUS MINUS STAR SLASH PERCENT POWER
+
+// symbols
+%declare _LEFT_PAREN _RIGHT_PAREN _LEFT_BRACE _RIGHT_BRACE _LEFT_BRACKET _RIGHT_BRACKET _COMMA _SEMICOLON
