@@ -1,6 +1,6 @@
 """Abstract syntax tree for the Pokemon-type language.
 
-The parser (poke_parser.py) builds these nodes; the semantic pass will walk
+The parser (parser.py) builds these nodes; the semantic pass will walk
 them. Every node records where it starts in the source, because every error
 on the rules sheet is reported as "line X, column Y".
 
