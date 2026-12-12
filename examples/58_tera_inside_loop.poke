@@ -1,0 +1,9 @@
+// Tera example (not working):
+// Fault: tera inside a loop could run more than once
+
+fire int charmander = 4;
+
+grind (normal int turn = 1 to 3)
+{
+  tera(charmander, dragon);
+}

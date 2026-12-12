@@ -1,0 +1,2 @@
+flying/fire: 663
+RUNTIME ERROR line 15, column 17: cannot assign 'talonflame + increment' (flying/fire) to 'talonflame' (flying/fire): not very effective (0.5x)

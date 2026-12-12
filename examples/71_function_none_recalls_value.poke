@@ -1,0 +1,8 @@
+// Function example (not working):
+// Fault: a none move cannot recall a value
+
+none move level_up (int pokemon, int amount)
+{
+  pokemon += amount;
+  recall pokemon;
+}

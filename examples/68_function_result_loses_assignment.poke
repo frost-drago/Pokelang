@@ -1,0 +1,12 @@
+// Function example (not working):
+// Fault: the move works, but the Pokemon type it returns loses in assignment
+
+fire int charmander = 4;
+grass/poison int bulbasaur = 1;
+
+int move add_two (int num_1, int num_2)
+{
+  recall num_1 + num_2;
+}
+
+water int display = add_two(charmander, bulbasaur);

@@ -1,0 +1,9 @@
+// run_away example (not working):
+// Fault: there is no loop to run away from
+
+normal bool wild_battle = Hit;
+
+encounter (wild_battle)
+{
+  run_away;
+}

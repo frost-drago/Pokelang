@@ -1,0 +1,12 @@
+// Assignment example with Pokemon type chart (not working):
+/* "pyroar" is the attacker, "to_change" is the defender.
+   We will calculate Pokemon type effectiveness.
+   "fire" to "ghost" = 1 x (Neutral damage)
+   "normal" to "ghost" = 0 x (No effect)
+   Attack: 1 * 0 = 0
+   0 (No effect) < 1 (Neutral damage), so defending var's Pokemon type wins and causes an Error.
+   The value does not change.
+*/
+
+fire/normal int pyroar = 668;
+ghost int to_change = pyroar;

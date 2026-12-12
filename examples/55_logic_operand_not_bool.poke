@@ -1,0 +1,7 @@
+// Logic operators example (not working):
+// Fault: there is no truthiness, operands must be bool
+
+normal int snorlax = 143;
+fire bool charmander = Hit;
+
+cry(charmander && snorlax);

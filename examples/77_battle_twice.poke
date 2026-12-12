@@ -1,0 +1,14 @@
+// Battle example (not working):
+// Fault: only one battle per program
+
+battle()
+{
+  normal string first = "First battle";
+  cry(first);
+}
+
+battle()
+{
+  normal string second = "Second battle";
+  cry(second);
+}

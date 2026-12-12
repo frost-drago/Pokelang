@@ -1,0 +1,5 @@
+// Datatype casting operators: chaining (working)
+// Weird but legal
+
+fighting string number = "4";
+normal string valid = to_string(to_int(to_float(to_string(to_int(number)))));

@@ -1,0 +1,13 @@
+// String concatenation example (working)
+
+water string squirtle = "AAA";
+grass string chikorita = "BBB";
+fire string charmander = "CCC";
+
+cry(squirtle + chikorita + charmander);
+/* "squirtle" and "chikorita" are operated first.
+   Result is grass "AAABBB"
+*/
+/* we take that result and add "charmander"
+   Result is fire "AAABBBCCC"
+*/

@@ -1,0 +1,12 @@
+// Type comparison operators example (working):
+
+grass/poison int bulbasaur = 1;
+water int squirtle = 7;
+
+cry(bulbasaur @> squirtle);
+
+/* Skip values.
+   "squirtle" is the attacker and "bulbasaur" is the defender.
+   Attack: 0.5 * 1 = 0.5 (Not-very-effective damage)
+   Look at attack table behavior, specifically @>. It is a Hit (True) and takes "bulbasaur's" type.
+*/

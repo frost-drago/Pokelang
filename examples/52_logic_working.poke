@@ -1,0 +1,10 @@
+// Logic operators example (working):
+
+fire bool charmander = Hit;
+water bool squirtle = Miss;
+grass/poison bool bulbasaur = Hit;
+
+cry(charmander && squirtle); // water is super-effective against fire, result takes water
+cry(charmander || squirtle); // Same matchup, result takes water
+cry(squirtle || bulbasaur);  // grass/poison is super-effective against water, result takes grass
+cry(!squirtle);              // ! does not change the Pokemon type

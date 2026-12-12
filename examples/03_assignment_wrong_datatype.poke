@@ -1,0 +1,4 @@
+// Assignment example (not working):
+// Fault: wrong datatype
+
+electric int sample = "Pika!";

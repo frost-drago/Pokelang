@@ -1,0 +1,22 @@
+// Mathematical operators example (working):
+// Will evaluate type according to math hierarchies
+
+grass/poison int bulbasaur = 1;
+fire int charmander = 4;
+water int squirtle = 7;
+
+cry(bulbasaur + charmander * squirtle);
+
+/* In math, this behaves like (bulbasaur + (charmander * squirtle)). */
+/* "charmander" and "squirtle" are operated first by multiplying them.
+   Answer is 4 * 7 = 28.
+   "squirtle" is the attacker and "charmander" is the defender.
+   "water" to "fire" = 2 x (Super effective damage)
+   We take the attacking variable's Pokemon type because it's super effective.
+   So in memory, we temporarily store the temporary variable temporary_1 as water int 28
+*/
+/* Now this behaves like (bulbasaur + temporary_1) */
+/* "water" to "grass" = 0.5 x, "water" to "poison" = 1 x, Attack: 0.5
+   We take the defending variable's Pokemon type because it's not very effective.
+   temporary_2 is grass/poison int 29
+*/

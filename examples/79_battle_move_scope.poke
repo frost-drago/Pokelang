@@ -1,0 +1,13 @@
+// Battle example (not working):
+// Fault: a move only sees its own parameters and locals
+
+none move show_partner ()
+{
+  cry(pikachu);
+}
+
+battle()
+{
+  electric int pikachu = 25;
+  show_partner();
+}

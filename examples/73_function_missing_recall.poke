@@ -1,0 +1,7 @@
+// Function example (not working):
+// Fault: an int move must recall an int
+
+int move add_two (int num_1, int num_2)
+{
+  grass int result = num_1 + num_2;
+}

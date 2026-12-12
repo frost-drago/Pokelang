@@ -1,0 +1,20 @@
+// While with pass_turn example (working):
+// Slaking's Truant ability: it loafs around every second turn
+
+normal int turn = 0;
+normal int zero = 0;
+normal int one = 1;
+normal int two = 2;
+normal int last_turn = 6;
+
+while_standing (turn < last_turn)
+{
+  turn += one; // Increment BEFORE pass_turn, otherwise the loop never ends
+
+  encounter (turn % two == zero)
+  {
+    pass_turn; // Slaking is loafing around
+  }
+
+  cry(turn); // Slaking attacks
+}

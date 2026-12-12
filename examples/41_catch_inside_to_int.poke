@@ -1,0 +1,4 @@
+// Catch/input with to_int example (not working)
+// Fault: putting to_int at the same time as catch() assignment
+
+fighting int my_number = to_int(catch());

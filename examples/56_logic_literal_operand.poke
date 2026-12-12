@@ -1,0 +1,5 @@
+// Logic operators example (not working):
+// Fault: literal has no Pokemon type
+
+fire bool charmander = Hit;
+cry(!Miss || charmander);

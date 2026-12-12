@@ -1,0 +1,12 @@
+// Function example (not working):
+// Fault: arguments are datatype-locked
+
+fire int charmander = 4;
+electric string pikachu = "Pika!";
+
+int move add_two (int num_1, int num_2)
+{
+  recall num_1 + num_2;
+}
+
+cry(add_two(charmander, pikachu));

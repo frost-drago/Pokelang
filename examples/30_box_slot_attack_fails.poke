@@ -1,0 +1,8 @@
+// Box example (not working):
+// Fault: writing into a slot is still an attack
+
+water int squirtle = 7;
+fire int charmander = 4;
+box int starters = [squirtle];
+
+starters[0] = charmander;

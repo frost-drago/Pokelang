@@ -1,0 +1,2 @@
+The sheet is missing the ';' after "4" (as written it is a syntax error).
+It has no cry(), so a working run prints nothing.

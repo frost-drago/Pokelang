@@ -1,0 +1,7 @@
+// Mathematical operators example (working):
+// Neutral damage
+
+normal int snorlax = 143;
+fire int charmander = 4;
+
+cry(snorlax % charmander);

@@ -1,0 +1,1 @@
+RUNTIME ERROR line 12, column 23: cannot assign 'pyroar' (fire/normal) to 'to_change' (ghost): no effect (0x)

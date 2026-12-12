@@ -1,0 +1,1 @@
+RUNTIME ERROR line 12, column 22: cannot assign 'bulbasaur' (grass/poison) to 'to_change' (fire): not very effective (0.5x)

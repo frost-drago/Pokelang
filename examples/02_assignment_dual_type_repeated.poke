@@ -1,0 +1,4 @@
+// Assignment example (not working):
+// Fault: dual type but both types are the same
+
+grass/grass int sample = 1;

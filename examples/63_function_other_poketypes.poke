@@ -1,0 +1,13 @@
+// Function example (working):
+// The same as left example, but input poketypes differ
+
+water int squirtle = 4;
+electric int pikachu = 25;
+
+int move add_two (int num_1, int num_2)
+{
+  recall num_1 + num_2;
+}
+
+water int display = add_two(squirtle, pikachu);
+cry(display);

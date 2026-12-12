@@ -1,0 +1,6 @@
+// Grind example using "to" syntax (working)
+
+grind (fire int level = 1 to 3)
+{
+  cry(level);
+}

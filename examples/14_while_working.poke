@@ -1,0 +1,18 @@
+// While example (working):
+// Using a type that is super effective (or neutral) to itself while incrementing
+
+dragon int axew = 610;
+normal int increment = 1;
+ground int how_many_nums = 5;
+fire int stop = axew + how_many_nums; // 615
+// "axew + how_many_nums" will produce dragon
+// "stop" will stay as fire as dragon damages fire neutrally
+
+while_standing (axew < stop)
+// No need to check type of bool expression, but the type is axew
+{
+  cry(axew);
+  axew += increment; // same as axew = axew + increment
+                     // "axew + increment" will produce dragon
+                     // dragon is super-effective against dragon
+}

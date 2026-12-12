@@ -1,0 +1,20 @@
+// Branch example (working):
+
+fire int charmander = 4;
+water int squirtle = 7;
+normal string charmander_wins = "Charmander is bigger";
+normal string tie = "Same size";
+normal string squirtle_wins = "Squirtle is bigger";
+
+encounter (charmander > squirtle)
+{
+  cry(charmander_wins);
+}
+reencounter (charmander == squirtle)
+{
+  cry(tie);
+}
+flee
+{
+  cry(squirtle_wins);
+}

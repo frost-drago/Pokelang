@@ -1,0 +1,12 @@
+// Function example (not working):
+// Fault: a none move has no value to use
+
+none move level_up (int pokemon, int amount)
+{
+  pokemon += amount;
+}
+
+dragon int dratini = 10;
+normal int one = 1;
+
+cry(level_up(dratini, one));

@@ -1,0 +1,8 @@
+// Type comparison operators example (working):
+// Self comparison can react differently compared to normal comparison
+
+ghost int shuppet = 353;
+
+cry(shuppet @== shuppet);           // "ghost" to "ghost" = 2 x -> ghost: Miss
+cry(shuppet @< shuppet);            // -> ghost: Hit
+cry(same_type(shuppet, shuppet));   // -> ghost: Hit

@@ -1,0 +1,20 @@
+// Function example (working):
+// A bare recall leaves a none move early
+
+none move use_potion (int hp, int max_hp)
+{
+  encounter (hp >= max_hp)
+  {
+    recall; // In snorlax, already at full HP; won't have any effect
+  }
+
+  cry(hp);
+}
+
+normal int snorlax_hp = 160;
+normal int snorlax_max_hp = 160;
+grass/poison int oddish_hp = 12;
+normal int oddish_max_hp = 45;
+
+use_potion(snorlax_hp, snorlax_max_hp);
+use_potion(oddish_hp, oddish_max_hp);

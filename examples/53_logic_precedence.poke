@@ -1,0 +1,8 @@
+// Logic operators example (working):
+// && is evaluated before ||
+
+fire bool charmander = Hit;
+grass bool bulbasaur = Miss;
+water bool squirtle = Miss;
+
+cry(charmander || bulbasaur && squirtle);

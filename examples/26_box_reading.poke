@@ -1,0 +1,10 @@
+// Box example (working):
+// Reading
+
+grass/poison int bulbasaur = 1;
+fire int charmander = 4;
+normal int zero = 0;
+box int starters = [bulbasaur, charmander];
+
+cry(starters[1]);
+cry(starters[zero]); // Here, zero's poketype does not matter

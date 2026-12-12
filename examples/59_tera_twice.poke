@@ -1,0 +1,8 @@
+// Tera example (not working):
+// Fault: tera can only be used once per program
+
+fire int charmander = 4;
+water int squirtle = 7;
+
+tera(charmander, dragon);
+tera(squirtle, ice);

@@ -1,0 +1,6 @@
+// Catch/input example (working)
+
+fighting string my_name = catch();
+normal string greeting = "Hello, ";
+
+cry(greeting + my_name);

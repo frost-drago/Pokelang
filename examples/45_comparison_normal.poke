@@ -1,0 +1,14 @@
+// Normal comparison operators example (working):
+
+grass/poison int bulbasaur = 1;
+water int squirtle = 7;
+
+cry(bulbasaur > squirtle);
+
+/* Answer is Miss (False).
+   "squirtle" is the attacker and "bulbasaur" is the defender.
+   "water" to "grass" = 0.5 x (Not-very-effective damage)
+   "water" to "poison" = 1 x (Neutral damage)
+   Attack: 0.5 * 1 = 0.5
+   We take the defending variable's Pokemon type because it's not very effective.
+*/

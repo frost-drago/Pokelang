@@ -1,0 +1,5 @@
+// Mathematical operators example (not working)
+// Fault: literal has no Pokemon type
+
+fire int charmander = 4;
+cry(charmander * 2);

@@ -1,0 +1,16 @@
+// Branch example with type comparison (working):
+// encounter only reads Hit or Miss, the bool's Pokemon type is ignored
+
+normal int snorlax = 143;
+fighting int machop = 66;
+ghost int shuppet = 353;
+
+encounter (snorlax @< machop)     // condition is "fighting: Hit"
+{
+  cry(snorlax);
+}
+
+encounter (shuppet @< shuppet)    // condition is "ghost: Hit"
+{
+  cry(shuppet);
+}

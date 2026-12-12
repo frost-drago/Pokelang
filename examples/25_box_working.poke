@@ -1,0 +1,9 @@
+// Box example (working):
+
+grass/poison int bulbasaur = 1;
+fire int charmander = 4;
+box int starters = [bulbasaur, charmander];
+box string nicknames = [];
+
+cry(starters);
+cry(nicknames); // an empty box prints []

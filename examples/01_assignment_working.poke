@@ -1,0 +1,13 @@
+// Assignment example (working):
+
+grass/poison int bulbasaur = 1;
+fire float charmander = 4.0;
+water unown squirtle = 's';
+electric string pikachu = "Pika!";
+normal bool snorlax = Miss;
+
+cry(bulbasaur);
+cry(charmander);
+cry(squirtle);
+cry(pikachu);
+cry(snorlax);

@@ -1,0 +1,18 @@
+// While example (not working):
+// Fault: using a type that is not super effective to itself while incrementing
+
+flying/fire int talonflame = 663;
+normal int increment = 1;
+ground int how_many_nums = 5;
+steel int stop = talonflame + how_many_nums; // 668
+// "talonflame + how_many_nums" will produce flying/fire
+// "stop" will stay as steel as flying/fire damages steel neutrally
+
+while_standing (talonflame < stop)
+// No need to check type of bool expression, but the type is flying/fire
+{
+  cry(talonflame);
+  talonflame += increment; // same as talonflame = talonflame + increment
+                           // "talonflame + increment" will produce flying/fire
+                           // flying/fire is not-very-effective against flying/fire
+}

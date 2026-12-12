@@ -1,0 +1,13 @@
+// Function example (working):
+
+fire int charmander = 4;
+grass/poison int bulbasaur = 1;
+
+int move add_two (int num_1, int num_2)
+{
+  grass int result = num_1 + num_2;
+  recall result;
+}
+
+grass int display = add_two(charmander, bulbasaur);
+cry(display);

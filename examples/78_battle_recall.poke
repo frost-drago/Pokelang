@@ -1,0 +1,8 @@
+// Battle example (not working):
+// Fault: battle() is not a move, so there is nothing to recall to
+
+battle()
+{
+  fire int charmander = 4;
+  recall charmander;
+}

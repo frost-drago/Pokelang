@@ -1,0 +1,2 @@
+The sheet's terminal shows only the RUNTIME ERROR line. cry(talonflame) on line 14
+runs before the failing assignment on line 15, so "flying/fire: 663" is printed first.

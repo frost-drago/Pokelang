@@ -1,0 +1,10 @@
+// Function example (not working):
+// Fault: recall only happens on one branch
+
+int move bigger (int num_1, int num_2)
+{
+  encounter (num_1 > num_2)
+  {
+    recall num_1;
+  }
+}

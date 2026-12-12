@@ -1,0 +1,16 @@
+// Box example (working):
+// count() returns a normal int. Releasing Pokemon until the box is empty
+
+electric int pikachu = 25;
+ground int diglett = 50;
+normal int zero = 0;
+box int team = [pikachu, diglett];
+
+cry(count(team));
+
+while_standing (count(team) > zero)
+{
+  cry(withdraw(team, 0)); // Always slot 0, because the rest shift down
+}
+
+cry(team);

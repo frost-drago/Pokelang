@@ -1,0 +1,8 @@
+// Mathematical operators example with assignment (working):
+// Assignment from an operator result
+
+fire int a = 2;
+normal int b = 3;
+grass int x = a + b;
+
+cry(x);

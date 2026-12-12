@@ -1,0 +1,11 @@
+// Function example (not working):
+// Fault: literal has no Pokemon type
+
+fire int charmander = 4;
+
+int move add_two (int num_1, int num_2)
+{
+  recall num_1 + num_2;
+}
+
+cry(add_two(charmander, 2));

@@ -1,0 +1,7 @@
+// Mathematical operators example (working):
+// No damage (No effect)
+
+ground int diglett = 50;
+electric int pikachu = 25;
+
+cry(diglett - pikachu);

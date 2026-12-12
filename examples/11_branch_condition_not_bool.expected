@@ -1,0 +1,1 @@
+SEMANTIC ERROR line 5, column 12: encounter condition must be bool, got int

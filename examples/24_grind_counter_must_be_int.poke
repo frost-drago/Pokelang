@@ -1,0 +1,7 @@
+// Grind example (not working):
+// Fault: the counter must be int
+
+grind (fire float level = 1 to 3)
+{
+  cry(level);
+}

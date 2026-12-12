@@ -1,0 +1,7 @@
+// Grind example using "to" syntax (working)
+// Starting on negative int
+
+grind (electric/steel int debuffs = -3 to 0)
+{
+  cry(debuffs);
+}

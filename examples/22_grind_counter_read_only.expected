@@ -1,0 +1,1 @@
+SEMANTIC ERROR line 8, column 3: cannot assign to 'level'; grind counter is read&copy-only

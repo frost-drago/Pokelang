@@ -1,0 +1,13 @@
+// Box example (working):
+// Writing into a slot still uses the assignment battle type system and demo of deposit()
+
+grass/poison int bulbasaur = 1;
+fire int charmander = 4;
+water int squirtle = 7;
+box int starters = [bulbasaur, charmander];
+
+deposit(starters, squirtle);
+cry(starters[2]);
+
+starters[0] = charmander; // fire attacks grass/poison: 2 x 1 = 2, so slot 0 becomes fire
+cry(starters[0]);

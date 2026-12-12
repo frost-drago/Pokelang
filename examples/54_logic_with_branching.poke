@@ -1,0 +1,12 @@
+// Logic operators example with branching (working):
+// A Poke Ball works best on a sleeping Pokemon with low HP
+
+normal int snorlax_hp = 12;
+normal int red_hp = 20;
+psychic bool asleep = Hit;
+normal string caught = "Gotcha! Snorlax was caught!";
+
+encounter (snorlax_hp < red_hp && asleep) // < is evaluated before &&
+{
+  cry(caught);
+}

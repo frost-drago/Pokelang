@@ -1,0 +1,8 @@
+// same_type() example (working):
+
+water/ground int poke_1 = 1;
+ground/water bool poke_2 = Hit;
+water int poke_3 = 3;
+
+cry(same_type(poke_1, poke_2));
+cry(same_type(poke_1, poke_3));

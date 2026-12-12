@@ -1,0 +1,15 @@
+// Function example (working):
+// A move with none as a datatype returns nothing.
+// Parameters are copies
+
+none move level_up (int pokemon, int amount)
+{
+  pokemon += amount;
+  cry(pokemon);
+}
+
+dragon int dratini = 10;
+normal int one = 1;
+
+level_up(dratini, one);
+cry(dratini); // The original is unchanged

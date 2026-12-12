@@ -1,0 +1,12 @@
+// Grind example using "to" syntax (working):
+// Each member keeps its own Pokemon type
+
+grass/poison int bulbasaur = 1;
+fire int charmander = 4;
+water int squirtle = 7;
+box int starters = [bulbasaur, charmander, squirtle];
+
+grind (int member in starters)
+{
+  cry(member);
+}

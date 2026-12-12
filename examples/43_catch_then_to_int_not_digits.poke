@@ -1,0 +1,8 @@
+// Catch/input with to_int example (working and not working)
+// Separating the catch() and datatype change function
+
+fighting string input_number = catch();
+fighting int my_number = to_int(input_number);
+normal int five = 5;
+
+cry(my_number + five);

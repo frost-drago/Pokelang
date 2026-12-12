@@ -1,0 +1,8 @@
+// Branch example (not working):
+
+electric string pikachu = "Pika!";
+
+encounter (Hit)
+{
+  cry(pikachu);
+}

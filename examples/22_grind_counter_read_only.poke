@@ -1,0 +1,9 @@
+// Grind example (not working):
+// Fault: the counter is read&copy-only
+
+normal int rare_candy = 1;
+
+grind (dragon int level = 1 to 3)
+{
+  level += rare_candy;
+}

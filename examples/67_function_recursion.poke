@@ -1,0 +1,17 @@
+// Function example (working):
+// A move can call itself
+
+int move factorial (int number, int one)
+{
+  encounter (number <= one)
+  {
+    recall one;
+  }
+
+  recall number * factorial(number - one, one);
+}
+
+normal int four = 4;
+normal int one = 1;
+
+cry(factorial(four, one));

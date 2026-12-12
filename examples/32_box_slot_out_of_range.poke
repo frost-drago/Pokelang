@@ -1,0 +1,7 @@
+// Box example (not working):
+// Fault: slot out of range
+
+fire int charmander = 4;
+box int starters = [charmander];
+
+cry(starters[1]);

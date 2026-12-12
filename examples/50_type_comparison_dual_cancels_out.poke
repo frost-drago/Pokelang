@@ -1,0 +1,14 @@
+// Type comparison operators example (working):
+// Dual types can cancel out to neutral
+
+ghost/dark int sableye = 302;
+
+cry(sableye @== sableye);
+/* "ghost" to "ghost" = 2 x (Super effective damage)
+   "ghost" to "dark"  = 0.5 x (Not-very-effective damage)
+   "dark" to "ghost"  = 2 x (Super effective damage)
+   "dark" to "dark"   = 0.5 x (Not-very-effective damage)
+   Attack: 2 x 0.5 x 2 x 0.5 = 1 (Neutral damage)
+   It is a Hit. */
+cry(sableye @< sableye);
+/* It is a Miss. */

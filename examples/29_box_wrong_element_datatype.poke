@@ -1,0 +1,6 @@
+// Box example (not working):
+// Fault: every element must match the box's datatype
+
+fire int charmander = 4;
+electric string pikachu = "Pika!";
+box int starters = [charmander, pikachu];

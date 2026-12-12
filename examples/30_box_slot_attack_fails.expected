@@ -1,0 +1,1 @@
+RUNTIME ERROR line 8, column 15: cannot assign 'charmander' (fire) to 'starters[0]' (water): not very effective (0.5x)

@@ -1,0 +1,14 @@
+// Normal comparison operators example (working):
+
+ghost bool shuppet = Miss;
+normal bool snorlax = Miss;
+
+cry(shuppet == snorlax);
+
+/* Answer is Hit (True), because Miss (False) == Miss (False).
+   "snorlax" is the attacker and "shuppet" is the defender.
+   "normal" to "ghost" = 0 x (No effect)
+   Attack: 0
+   0 (No effect) < 1 (Neutral damage)
+   We take the defending variable's Pokemon type because the attack has no effect.
+*/

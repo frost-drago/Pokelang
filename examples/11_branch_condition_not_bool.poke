@@ -1,0 +1,8 @@
+// Branch example (not working):
+
+normal int snorlax = 143;
+
+encounter (snorlax)
+{
+  cry(snorlax);
+}

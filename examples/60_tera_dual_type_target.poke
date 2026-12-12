@@ -1,0 +1,6 @@
+// Tera example (not working):
+// Fault: the target type must be a single type
+
+fire int charmander = 4;
+
+tera(charmander, fire/flying);

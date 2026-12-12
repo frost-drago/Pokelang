@@ -1,0 +1,15 @@
+// Tera example (working):
+// Terastallizing fixes a counter that is weak to itself
+
+fire int charmander = 4;
+normal int one = 1;
+normal int limit = 7;
+
+tera(charmander, dragon);
+
+while_standing (charmander < limit)
+{
+  cry(charmander);
+  charmander += one; // As fire, this fails: fire is not-very-effective against fire
+                     // As dragon, it works: dragon is super-effective against dragon
+}

@@ -1,0 +1,3 @@
+The sheet's terminal shows "normal: Hit", but its own comment says the result takes
+the defending variable's type, and the defender (left operand) is shuppet, a ghost.
+The rule gives "ghost: Hit".

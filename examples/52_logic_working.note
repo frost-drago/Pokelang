@@ -1,0 +1,2 @@
+The sheet's terminal shows "grass: Hit" for the third line. bulbasaur is grass/poison,
+and everywhere else the whole dual type is taken, so the rule gives "grass/poison: Hit".

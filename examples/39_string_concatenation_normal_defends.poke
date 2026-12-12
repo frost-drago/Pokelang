@@ -1,0 +1,9 @@
+// String concatenation example (working)
+// A situation where "normal" Pokemon types are best at defending
+// (Except to "fighting")
+
+normal string boring = "AAA";
+grass string chikorita = "BBB";
+fire string charmander = "CCC";
+
+cry(boring + chikorita + charmander);

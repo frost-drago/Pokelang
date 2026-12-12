@@ -1,0 +1,15 @@
+// Battle example (working):
+// Moves live outside battle(), everything else lives inside
+
+int move add_two (int num_1, int num_2)
+{
+  recall num_1 + num_2;
+}
+
+battle()
+{
+  fire int charmander = 4;
+  grass/poison int bulbasaur = 1;
+
+  cry(add_two(charmander, bulbasaur));
+}

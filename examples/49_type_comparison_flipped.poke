@@ -1,0 +1,13 @@
+// Type comparison operators example (working):
+// Flipping the operands is NOT the same comparison
+
+normal int snorlax = 143;
+fighting int machop = 66;
+
+cry(snorlax @< machop);
+/* "machop" attacks "snorlax": "fighting" to "normal" = 2 x (Super effective)
+   Hit (True), takes "machop"'s type. */
+
+cry(machop @> snorlax);
+/* "snorlax" attacks "machop": "normal" to "fighting" = 1 x (Neutral)
+   Miss (False), takes "snorlax"'s type. */

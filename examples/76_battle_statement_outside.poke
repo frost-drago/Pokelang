@@ -1,0 +1,9 @@
+// Battle example (not working):
+// Fault: once there is a battle(), only moves can live outside it
+
+fire int charmander = 4;
+
+battle()
+{
+  cry(charmander);
+}

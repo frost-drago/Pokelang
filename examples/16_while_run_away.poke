@@ -1,0 +1,20 @@
+// While with run_away example (working):
+// A wild Abra uses Teleport on turn 3, so the loop ends early
+
+normal int turn = 1;
+normal int one = 1;
+normal int teleport_turn = 3;
+normal int last_turn = 5;
+psychic string abra = "Abra fled!";
+
+while_standing (turn <= last_turn)
+{
+  encounter (turn == teleport_turn)
+  {
+    cry(abra);
+    run_away;
+  }
+
+  cry(turn);
+  turn += one;
+}

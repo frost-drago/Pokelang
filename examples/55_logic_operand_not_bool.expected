@@ -1,0 +1,1 @@
+SEMANTIC ERROR line 7, column 19: operand of '&&' must be bool, got int

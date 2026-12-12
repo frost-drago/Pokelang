@@ -1,0 +1,23 @@
+// Grind example using variables as bounds (working):
+// Magikarp grinds from level 18 and evolves at level 20
+
+normal int start_level = 18; // The Pokemon type of a bound is ignored
+dragon int evolve_level = 20; // The Pokemon type of a bound is ignored
+// These two are used as bounds
+
+water string magikarp = "Magikarp used Splash!";
+water/flying string gyarados = "Magikarp evolved into Gyarados!";
+
+grind (water int level = start_level to evolve_level)
+{
+  cry(level);
+
+  encounter (level == evolve_level)
+  {
+    cry(gyarados);
+  }
+  flee
+  {
+    cry(magikarp);
+  }
+}

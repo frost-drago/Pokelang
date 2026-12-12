@@ -1,0 +1,14 @@
+// Assignment example with Pokemon type chart (working):
+/* "bulbasaur" is the attacker, "to_change" is the defender.
+   We will calculate Pokemon type effectiveness.
+   "grass" to "normal" = 1 x (Neutral damage)
+   "poison" to "normal" = 1 x (Neutral damage)
+   Attack: 1 * 1 = 1
+   1 (Neutral damage) == 1 (Neutral damage), so defending var's Pokemon type persists.
+   The value changes.
+*/
+
+grass/poison int bulbasaur = 1;
+normal int to_change = bulbasaur;
+
+cry(to_change);

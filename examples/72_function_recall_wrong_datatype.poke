@@ -1,0 +1,7 @@
+// Function example (not working):
+// Fault: recall must match the move's datatype
+
+string move add_two (int num_1, int num_2)
+{
+  recall num_1 + num_2;
+}

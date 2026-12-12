@@ -1,0 +1,18 @@
+// While example using type comparisons (working):
+// Using the order of the variables as a way to change types
+
+water string squirtle = "Squirtle";
+grass string chikorita = "Chikorita";
+fire string charmander = "Charmander";
+
+while_standing (chikorita @> squirtle)
+// First pass: Hit (True) because water is not-very-effective against grass
+{
+  cry(chikorita);
+  chikorita += charmander; // Same as chikorita = chikorita + charmander
+                           // "chikorita + charmander" will produce fire
+                           // fire is super-effective against grass
+}
+// Second pass: Miss (False) because water is super-effective against fire
+//              Exit loop
+cry(chikorita);

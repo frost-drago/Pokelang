@@ -1,0 +1,16 @@
+// Assignment example with Pokemon type chart (working):
+/* "scovillain" is the attacker, "to_change" is the defender.
+   We will calculate Pokemon type effectiveness.
+   "grass" to "water" = 2 x (Super effective damage)
+   "fire" to "water" = 0.5 x (Not-very-effective damage)
+   "grass" to "normal" = 1 x (Neutral damage)
+   "fire" to "normal" = 1 x (Neutral damage)
+   Attack: 2 * 0.5 * 1 * 1 = 1
+   1 (Neutral damage) == 1 (Neutral damage), so defending var's Pokemon type persists.
+   The value changes.
+*/
+
+grass/fire int scovillain = 952;
+water/normal int to_change = scovillain;
+
+cry(to_change);
