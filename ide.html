@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pokelang IDE</title>
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --page-background: #12141a;
+    --panel-background: #191c24;
+    --raised-background: #222632;
+    --border-color: #2c3140;
+    --text-color: #d9dce3;
+    --muted-text-color: #8a90a2;
+    --accent-color: #f5c542;
+    --accent-text-color: #1a1500;
+    --error-color: #ff6b6b;
+    --line-height: 20px;
+    --code-font: ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, Menlo, monospace;
+
+    --type-normal: #b8b88a;  --type-fire: #ff8a4c;     --type-water: #6ea8ff;
+    --type-grass: #7ed66a;   --type-electric: #ffd84a; --type-ice: #8fe3e0;
+    --type-fighting: #e8685f; --type-poison: #cf82d9;  --type-ground: #e3c575;
+    --type-flying: #b3a2ff;  --type-psychic: #ff6f9c;  --type-bug: #b7c832;
+    --type-rock: #c9b458;    --type-ghost: #a48bd6;    --type-dragon: #9478ff;
+    --type-dark: #ad9484;    --type-steel: #b9c0d4;    --type-fairy: #f5a3c6;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    display: flex; flex-direction: column;
+    background: var(--page-background); color: var(--text-color);
+    font: 13px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+
+  /* ---------- toolbar ---------- */
+  .toolbar {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px;
+    padding: 8px 12px; background: var(--panel-background);
+    border-bottom: 1px solid var(--border-color);
+  }
+  .toolbar-group { display: flex; align-items: center; gap: 6px; }
+  .product-name { font-weight: 700; letter-spacing: .02em; }
+  .product-name span { color: var(--accent-color); }
+  button, select, .file-name-input {
+    font: inherit; color: var(--text-color); background: var(--raised-background);
+    border: 1px solid var(--border-color); border-radius: 6px; padding: 5px 10px; height: 30px;
+  }
+  button { cursor: pointer; white-space: nowrap; }
+  button:hover:not(:disabled) { border-color: #4a5166; }
+  button:disabled { opacity: .45; cursor: default; }
+  button.primary { background: var(--accent-color); color: var(--accent-text-color); border-color: var(--accent-color); font-weight: 600; }
+  button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--accent-color); outline-offset: 1px; }
+  .file-name-input { width: 170px; font-family: var(--code-font); }
+  select { max-width: 210px; }
+  .verbose-option { display: flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; }
+  .verbose-option input { accent-color: var(--accent-color); width: 15px; height: 15px; margin: 0; }
+  .trace-controls { display: none; padding-left: 12px; border-left: 1px solid var(--border-color); }
+  body.is-tracing .trace-controls { display: flex; }
+  .trace-position { color: var(--muted-text-color); font-variant-numeric: tabular-nums; }
+
+  /* ---------- layout ---------- */
+  .workspace { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+  .side-panels { display: grid; grid-template-rows: minmax(0, 1.4fr) minmax(0, 1fr); min-height: 0; border-left: 1px solid var(--border-color); }
+  .panel { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+  .panel + .panel { border-top: 1px solid var(--border-color); }
+  .panel-title {
+    padding: 6px 12px; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
+    color: var(--muted-text-color); background: var(--panel-background); border-bottom: 1px solid var(--border-color);
+    display: flex; justify-content: space-between; gap: 10px;
+  }
+  .panel-title .panel-note { text-transform: none; letter-spacing: 0; font-weight: 400; }
+  @media (max-width: 860px) {
+    .workspace { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
+    .side-panels { border-left: 0; border-top: 1px solid var(--border-color); }
+  }
+
+  /* ---------- editor ---------- */
+  .editor { flex: 1; min-height: 0; display: flex; font: 13px/var(--line-height) var(--code-font); }
+  .gutter {
+    flex: none; min-width: 46px; padding: 10px 0 60px; overflow: hidden; text-align: right;
+    color: #5d6375; background: var(--panel-background); border-right: 1px solid var(--border-color); user-select: none;
+  }
+  .gutter-line { height: var(--line-height); padding: 0 10px 0 8px; }
+  .gutter-line.is-current { color: var(--accent-text-color); background: var(--accent-color); font-weight: 700; }
+  .gutter-line.is-error { color: #fff; background: #b23a3a; }
+  .code-area { position: relative; flex: 1; min-width: 0; }
+  .highlight-layer, .source-editor {
+    position: absolute; inset: 0; margin: 0; border: 0; padding: 10px 12px;
+    font: inherit; tab-size: 4; white-space: pre; letter-spacing: 0;
+  }
+  .highlight-layer { overflow: hidden; pointer-events: none; color: var(--text-color); }
+  .code-lines { display: inline-block; min-width: 100%; padding: 0 60px 60px 0; }
+  .code-line { height: var(--line-height); margin: 0 -12px; padding: 0 12px; }
+  .code-line.is-current { background: rgba(245, 197, 66, .16); box-shadow: inset 3px 0 0 var(--accent-color); }
+  .code-line.is-error { background: rgba(255, 107, 107, .18); box-shadow: inset 3px 0 0 var(--error-color); }
+  .source-editor {
+    width: 100%; height: 100%; resize: none; outline: none; overflow: auto;
+    background: transparent; color: transparent; caret-color: var(--text-color);
+  }
+  .source-editor::selection { background: rgba(110, 168, 255, .35); }
+  .source-editor[readonly] { cursor: default; }
+  body.is-dragging-file .code-area { outline: 2px dashed var(--accent-color); outline-offset: -6px; }
+
+  .token-comment { color: #6b7386; font-style: italic; }
+  .token-string { color: #e6c07b; }
+  .token-number { color: #d19a66; }
+  .token-keyword { color: #ff7b93; }
+  .token-datatype { color: #56c8d8; }
+  .token-boolean { color: #d19a66; font-weight: 600; }
+  .token-type-operator { color: var(--accent-color); font-weight: 600; }
+  .token-poke-type { font-weight: 600; }
+
+  /* ---------- terminal ---------- */
+  .terminal { flex: 1; min-height: 0; overflow: auto; padding: 10px 12px; font: 13px/var(--line-height) var(--code-font); }
+  .terminal-entry { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .terminal-entry.kind-battle { color: #9aa3ba; font-style: italic; }
+  .terminal-entry.kind-error { color: var(--error-color); cursor: pointer; }
+  .terminal-entry.kind-error:hover { text-decoration: underline; }
+  .terminal-entry.kind-input { color: #7ed66a; }
+  .terminal-entry.kind-input::before { content: "> "; }
+  .terminal-entry.kind-system { color: var(--muted-text-color); margin-top: 6px; }
+  .terminal-entry.kind-system.is-problem { color: var(--error-color); }
+  .terminal-placeholder { color: var(--muted-text-color); }
+  .input-row { display: none; gap: 6px; padding: 8px 12px; background: var(--panel-background); border-top: 1px solid var(--border-color); align-items: center; }
+  .input-row.is-visible { display: flex; }
+  .input-row label { color: #7ed66a; font-family: var(--code-font); white-space: nowrap; }
+  .input-row input {
+    flex: 1; min-width: 0; height: 30px; padding: 4px 8px; font: 13px var(--code-font);
+    color: var(--text-color); background: var(--page-background); border: 1px solid var(--border-color); border-radius: 6px;
+  }
+
+  /* ---------- variables ---------- */
+  .variables { flex: 1; min-height: 0; overflow: auto; }
+  .variables table { width: 100%; border-collapse: collapse; font: 13px/var(--line-height) var(--code-font); }
+  .variables th {
+    position: sticky; top: 0; text-align: left; font: 600 11px system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase;
+    color: var(--muted-text-color); background: var(--page-background); padding: 6px 12px; border-bottom: 1px solid var(--border-color);
+  }
+  .variables td { padding: 3px 12px; vertical-align: top; border-bottom: 1px solid #1f232d; }
+  .variables tr.is-changed td { background: rgba(245, 197, 66, .12); }
+  .variables .datatype-cell { color: #56c8d8; }
+  .variables .value-cell { overflow-wrap: anywhere; }
+  .type-badge { font-weight: 600; }
+  .box-slot { display: block; }
+  .box-slot-index { color: var(--muted-text-color); }
+  .variables-placeholder { padding: 10px 12px; color: var(--muted-text-color); }
+
+  .status-bar {
+    display: flex; justify-content: space-between; gap: 16px; padding: 4px 12px; font-size: 12px;
+    color: var(--muted-text-color); background: var(--panel-background); border-top: 1px solid var(--border-color);
+  }
+</style>
+</head>
+<body>
+
+<header class="toolbar">
+  <div class="product-name">Poke<span>lang</span> IDE</div>
+
+  <div class="toolbar-group">
+    <button id="uploadButton" title="Open a .poke file from your computer">Upload .poke</button>
+    <input id="uploadInput" type="file" accept=".poke,.txt,text/plain" hidden>
+    <button id="downloadButton" title="Save the editor as a .poke file">Download .poke</button>
+    <input id="fileNameInput" class="file-name-input" value="program.poke" spellcheck="false" aria-label="File name">
+    <select id="exampleSelect" aria-label="Open an example" hidden></select>
+  </div>
+
+  <div class="toolbar-group">
+    <button id="runButton" class="primary" title="Run the whole program (Ctrl+Enter)">&#9654; Run</button>
+    <button id="traceButton" title="Go through the program one statement at a time (F10)">Trace step by step</button>
+    <label class="verbose-option" title="Same as --verbose: narrate every type battle">
+      <input id="verboseCheckbox" type="checkbox"> Verbose
+    </label>
+  </div>
+
+  <div class="toolbar-group trace-controls">
+    <button id="stepBackButton" title="One step back (F9)">&#9664; Back</button>
+    <button id="stepForwardButton" class="primary" title="Run one statement (F10)">Step &#9654;</button>
+    <button id="runToEndButton" title="Continue until the program ends or hits an error">To the end &#9654;&#9654;</button>
+    <button id="stopTraceButton" title="Leave the trace and edit again (Esc)">Stop trace</button>
+    <span id="tracePosition" class="trace-position"></span>
+  </div>
+</header>
+
+<main class="workspace">
+  <section class="panel">
+    <div class="panel-title"><span>Editor</span><span id="editorNote" class="panel-note"></span></div>
+    <div class="editor">
+      <div id="gutter" class="gutter" aria-hidden="true"></div>
+      <div class="code-area">
+        <pre id="highlightLayer" class="highlight-layer" aria-hidden="true"></pre>
+        <textarea id="sourceEditor" class="source-editor" spellcheck="false" wrap="off"
+                  autocapitalize="off" autocomplete="off" aria-label="Program source"></textarea>
+      </div>
+    </div>
+  </section>
+
+  <div class="side-panels">
+    <section class="panel">
+      <div class="panel-title"><span>Terminal</span></div>
+      <div id="terminal" class="terminal" aria-live="polite"></div>
+      <form id="inputRow" class="input-row">
+        <label for="catchInput">catch() &gt;</label>
+        <input id="catchInput" autocomplete="off" spellcheck="false" placeholder="type a line, then Enter">
+        <button class="primary">Send</button>
+      </form>
+    </section>
+    <section class="panel">
+      <div class="panel-title"><span>Variables</span><span class="panel-note">during a trace</span></div>
+      <div id="variables" class="variables"></div>
+    </section>
+  </div>
+</main>
+
+<footer class="status-bar">
+  <span id="statusText">Ready</span>
+  <span>Ctrl+Enter run &middot; F10 step &middot; F9 back &middot; Esc stop trace</span>
+</footer>
+
+<script>
+"use strict";
+
+const STARTER_PROGRAM = [
+  "// Press Run, or Trace step by step to go one statement at a time.",
+  "water int squirtle = 7;",
+  "grass int bulbasaur = 3;",
+  "",
+  "cry(squirtle);",
+  "squirtle = bulbasaur;      // grass hits water: super effective",
+  "cry(squirtle);",
+  "",
+].join("\n");
+
+const SAVED_SOURCE_KEY = "pokelang-ide-source";
+const SAVED_FILE_NAME_KEY = "pokelang-ide-file-name";
+const INDENT_TEXT = "    ";
+
+// The same word lists as lexer.py.
+const POKE_TYPE_WORDS = new Set([
+  "normal", "fire", "water", "grass", "electric", "ice", "fighting", "poison", "ground",
+  "flying", "psychic", "bug", "rock", "ghost", "dragon", "dark", "steel", "fairy",
+]);
+const DATATYPE_WORDS = new Set(["int", "float", "unown", "string", "bool"]);
+const BOOLEAN_WORDS = new Set(["Hit", "Miss"]);
+const KEYWORD_WORDS = new Set([
+  "move", "recall", "encounter", "reencounter", "flee", "while_standing", "grind", "run_away",
+  "pass_turn", "cry", "catch", "battle", "trade", "tera", "same_type", "to_string", "to_int",
+  "to_float", "to", "in", "box", "deposit", "withdraw", "count", "none",
+]);
+// comment | block comment | string | unown | type operator | number | word | anything else
+const TOKEN_PATTERN = /(\/\/[^\n]*)|(\/\*[\s\S]*?(?:\*\/|$))|("(?:\\.|[^"\\\n])*"?)|('(?:\\.|[^'\\\n])*'?)|(@(?:[<>]=?|==|!=))|(\d+(?:\.\d+)?)|([A-Za-z_][A-Za-z_0-9]*)|([\s\S])/g;
+
+const elements = {};
+for (const elementId of [
+  "uploadButton", "uploadInput", "downloadButton", "fileNameInput", "exampleSelect", "runButton",
+  "traceButton", "verboseCheckbox", "stepBackButton", "stepForwardButton", "runToEndButton",
+  "stopTraceButton", "tracePosition", "editorNote", "gutter", "highlightLayer", "sourceEditor",
+  "terminal", "inputRow", "catchInput", "variables", "statusText",
+]) {
+  elements[elementId] = document.getElementById(elementId);
+}
+
+const state = {
+  isTracing: false,
+  isWaitingForServer: false,
+  result: null,          // the last answer from /api/run
+  traceCursor: 0,        // steps[traceCursor] is the statement about to run
+  typedInputLines: [],   // lines typed for catch() during this run
+  previousVariablesByName: new Map(),
+};
+
+// ----------------------------------------------------------------------
+// editor: a transparent <textarea> on top of a coloured copy of its text
+// ----------------------------------------------------------------------
+
+function escapeHtml(text) {
+  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function classNameForWord(word) {
+  if (POKE_TYPE_WORDS.has(word)) return "token-poke-type";
+  if (DATATYPE_WORDS.has(word)) return "token-datatype";
+  if (BOOLEAN_WORDS.has(word)) return "token-boolean";
+  if (KEYWORD_WORDS.has(word)) return "token-keyword";
+  return "";
+}
+
+/** Returns one HTML string per source line. A block comment can cover several lines. */
+function highlightSourceLines(sourceText) {
+  const htmlLines = [""];
+  const appendToken = (tokenText, className, inlineStyle) => {
+    const tokenLines = tokenText.split("\n");
+    tokenLines.forEach((tokenLine, tokenLineIndex) => {
+      if (tokenLineIndex > 0) htmlLines.push("");
+      if (tokenLine === "") return;
+      const escapedText = escapeHtml(tokenLine);
+      htmlLines[htmlLines.length - 1] += className
+        ? `<span class="${className}"${inlineStyle ? ` style="${inlineStyle}"` : ""}>${escapedText}</span>`
+        : escapedText;
+    });
+  };
+
+  TOKEN_PATTERN.lastIndex = 0;
+  let match;
+  while ((match = TOKEN_PATTERN.exec(sourceText)) !== null) {
+    const [tokenText, lineComment, blockComment, stringLiteral, unownLiteral, typeOperator, numberLiteral, word] = match;
+    if (lineComment !== undefined || blockComment !== undefined) appendToken(tokenText, "token-comment");
+    else if (stringLiteral !== undefined || unownLiteral !== undefined) appendToken(tokenText, "token-string");
+    else if (typeOperator !== undefined) appendToken(tokenText, "token-type-operator");
+    else if (numberLiteral !== undefined) appendToken(tokenText, "token-number");
+    else if (word !== undefined) {
+      const className = classNameForWord(word);
+      appendToken(tokenText, className, className === "token-poke-type" ? `color: var(--type-${word})` : "");
+    } else appendToken(tokenText, "");
+  }
+  return htmlLines;
+}
+
+function renderEditor(currentLineNumber, errorLineNumbers) {
+  const htmlLines = highlightSourceLines(elements.sourceEditor.value);
+  let codeHtml = "";
+  let gutterHtml = "";
+  htmlLines.forEach((lineHtml, lineIndex) => {
+    const lineNumber = lineIndex + 1;
+    let stateClass = "";
+    if (errorLineNumbers.has(lineNumber)) stateClass = " is-error";
+    else if (lineNumber === currentLineNumber) stateClass = " is-current";
+    codeHtml += `<div class="code-line${stateClass}">${lineHtml}</div>`;
+    gutterHtml += `<div class="gutter-line${stateClass}">${lineNumber}</div>`;
+  });
+  elements.highlightLayer.innerHTML = `<div class="code-lines">${codeHtml}</div>`;
+  elements.gutter.innerHTML = gutterHtml;
+  synchronizeEditorScroll();
+}
+
+function synchronizeEditorScroll() {
+  elements.highlightLayer.scrollTop = elements.sourceEditor.scrollTop;
+  elements.highlightLayer.scrollLeft = elements.sourceEditor.scrollLeft;
+  elements.gutter.scrollTop = elements.sourceEditor.scrollTop;
+}
+
+function scrollEditorToLine(lineNumber) {
+  const lineHeight = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--line-height"));
+  const lineTop = (lineNumber - 1) * lineHeight;
+  const editor = elements.sourceEditor;
+  const margin = lineHeight * 3;
+  if (lineTop < editor.scrollTop + margin) editor.scrollTop = Math.max(0, lineTop - margin);
+  else if (lineTop > editor.scrollTop + editor.clientHeight - margin * 2) editor.scrollTop = lineTop - editor.clientHeight + margin * 2;
+  synchronizeEditorScroll();
+}
+
+function moveCaretToLine(lineNumber, columnNumber) {
+  const sourceLines = elements.sourceEditor.value.split("\n");
+  let caretOffset = 0;
+  for (let lineIndex = 0; lineIndex < Math.min(lineNumber - 1, sourceLines.length); lineIndex++) {
+    caretOffset += sourceLines[lineIndex].length + 1;
+  }
+  caretOffset += Math.max(0, (columnNumber || 1) - 1);
+  elements.sourceEditor.focus();
+  elements.sourceEditor.setSelectionRange(caretOffset, caretOffset);
+  scrollEditorToLine(lineNumber);
+}
+
+function setEditorSource(sourceText) {
+  elements.sourceEditor.value = sourceText.replace(/\r\n?/g, "\n");
+  elements.sourceEditor.scrollTop = 0;
+  elements.sourceEditor.scrollLeft = 0;
+  rememberSource();
+  clearResult();
+}
+
+function rememberSource() {
+  // Survives a page refresh. Some browsers refuse storage; the IDE works without it.
+  try {
+    localStorage.setItem(SAVED_SOURCE_KEY, elements.sourceEditor.value);
+    localStorage.setItem(SAVED_FILE_NAME_KEY, elements.fileNameInput.value);
+  } catch (storageError) { /* not saved, nothing else to do */ }
+}
+
+function replaceSelectionInEditor(replacementText) {
+  const editor = elements.sourceEditor;
+  editor.setRangeText(replacementText, editor.selectionStart, editor.selectionEnd, "end");
+  editor.dispatchEvent(new Event("input"));
+}
+
+// ----------------------------------------------------------------------
+// upload / download
+// ----------------------------------------------------------------------
+
+function loadFile(file) {
+  if (!file) return;
+  const fileReader = new FileReader();
+  fileReader.onload = () => {
+    if (state.isTracing) stopTrace();
+    elements.fileNameInput.value = file.name;
+    setEditorSource(String(fileReader.result));
+    setStatus(`Opened ${file.name}`);
+  };
+  fileReader.onerror = () => setStatus(`Could not read ${file.name}`);
+  fileReader.readAsText(file);
+}
+
+function downloadSource() {
+  let fileName = elements.fileNameInput.value.trim() || "program.poke";
+  if (!/\.poke$/i.test(fileName)) fileName += ".poke";
+  elements.fileNameInput.value = fileName;
+  const downloadUrl = URL.createObjectURL(new Blob([elements.sourceEditor.value], { type: "text/plain" }));
+  const downloadLink = document.createElement("a");
+  downloadLink.href = downloadUrl;
+  downloadLink.download = fileName;
+  document.body.appendChild(downloadLink);
+  downloadLink.click();
+  downloadLink.remove();
+  setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
+  setStatus(`Downloaded ${fileName}`);
+}
+
+async function loadExampleList() {
+  try {
+    const response = await fetch("/api/examples");
+    const exampleNames = (await response.json()).examples;
+    if (!exampleNames.length) return;
+    elements.exampleSelect.innerHTML = '<option value="">Examples…</option>'
+      + exampleNames.map(name => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join("");
+    elements.exampleSelect.hidden = false;
+  } catch (networkError) { /* no examples folder: the menu stays hidden */ }
+}
+
+async function openExample(exampleName) {
+  try {
+    const response = await fetch("/api/example?name=" + encodeURIComponent(exampleName));
+    if (!response.ok) throw new Error("not found");
+    const example = await response.json();
+    if (state.isTracing) stopTrace();
+    elements.fileNameInput.value = example.name;
+    setEditorSource(example.source);
+    setStatus(`Opened example ${example.name}`);
+  } catch (networkError) {
+    setStatus(`Could not open ${exampleName}`);
+  }
+}
+
+// ----------------------------------------------------------------------
+// running
+// ----------------------------------------------------------------------
+
+function setStatus(statusText) {
+  elements.statusText.textContent = statusText;
+}
+
+function clearResult() {
+  state.result = null;
+  state.typedInputLines = [];
+  render();
+}
+
+async function requestRun(isTrace) {
+  state.isWaitingForServer = true;
+  setStatus(isTrace ? "Preparing the trace…" : "Running…");
+  updateControls();
+  let result;
+  try {
+    const response = await fetch("/api/run", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        source: elements.sourceEditor.value,
+        verbose: elements.verboseCheckbox.checked,
+        trace: isTrace,
+        inputs: state.typedInputLines,
+      }),
+    });
+    result = await response.json();
+  } catch (networkError) {
+    result = {
+      status: "crashed", output: [], steps: [], final_variables: [],
+      message: "Could not reach the IDE server. Is `python ide.py` still running?",
+    };
+  }
+  state.isWaitingForServer = false;
+  state.result = result;
+  render();
+}
+
+function startRun() {
+  if (state.isWaitingForServer) return;
+  if (state.isTracing) leaveTraceMode();
+  state.typedInputLines = [];
+  requestRun(false);
+}
+
+async function startTrace() {
+  if (state.isWaitingForServer) return;
+  state.typedInputLines = [];
+  state.isTracing = true;
+  state.traceCursor = 0;
+  state.previousVariablesByName = new Map();
+  elements.sourceEditor.readOnly = true;
+  document.body.classList.add("is-tracing");
+  await requestRun(true);
+}
+
+function leaveTraceMode() {
+  state.isTracing = false;
+  elements.sourceEditor.readOnly = false;
+  document.body.classList.remove("is-tracing");
+}
+
+function stopTrace() {
+  leaveTraceMode();
+  clearResult();
+  setStatus("Ready");
+  elements.sourceEditor.focus();
+}
+
+function moveTraceCursor(newCursor) {
+  if (!state.isTracing || !state.result || state.isWaitingForServer) return;
+  const stepCount = state.result.steps.length;
+  const clampedCursor = Math.max(0, Math.min(stepCount, newCursor));
+  if (clampedCursor === state.traceCursor) return;
+  state.previousVariablesByName = variablesByName(variablesAtCursor());
+  state.traceCursor = clampedCursor;
+  render();
+}
+
+function isAtEndOfResult() {
+  return !state.isTracing || state.traceCursor >= state.result.steps.length;
+}
+
+function variablesAtCursor() {
+  if (!state.result) return [];
+  const step = state.result.steps[state.traceCursor];
+  return step ? step.variables : state.result.final_variables;
+}
+
+function variablesByName(variableList) {
+  return new Map(variableList.map(variable => [variable.name, JSON.stringify(variable)]));
+}
+
+async function submitCatchInput(typedText) {
+  state.typedInputLines.push(typedText);
+  elements.catchInput.value = "";
+  // The program is run again with one more line of input. Everything before
+  // the catch() comes out the same, so a trace stays where it is.
+  await requestRun(state.isTracing);
+}
+
+// ----------------------------------------------------------------------
+// rendering
+// ----------------------------------------------------------------------
+
+function render() {
+  const result = state.result;
+  const atEnd = result ? isAtEndOfResult() : false;
+  const currentStep = result && state.isTracing ? result.steps[state.traceCursor] : undefined;
+
+  const errorLineNumbers = new Set();
+  if (result && atEnd) {
+    for (const entry of result.output) {
+      if (entry.kind === "error" && entry.line) errorLineNumbers.add(entry.line);
+    }
+  }
+  renderEditor(currentStep ? currentStep.line : 0, errorLineNumbers);
+  if (currentStep) scrollEditorToLine(currentStep.line);
+  else if (state.isTracing && errorLineNumbers.size) scrollEditorToLine(Math.min(...errorLineNumbers));
+
+  renderTerminal(result, atEnd);
+  renderVariables(result);
+  updateControls();
+
+  const isWaitingForInput = Boolean(result) && atEnd && result.status === "needs_input";
+  elements.inputRow.classList.toggle("is-visible", isWaitingForInput);
+  if (isWaitingForInput) elements.catchInput.focus();
+
+  if (!result) return;
+  if (state.isTracing) {
+    const stepCount = result.steps.length;
+    if (currentStep) {
+      elements.tracePosition.textContent = `Step ${state.traceCursor + 1} of ${stepCount}`;
+      const moveText = currentStep.move_name
+        ? ` · inside move ${currentStep.move_name}` + (currentStep.move_depth > 1 ? ` (${currentStep.move_depth} calls deep)` : "")
+        : "";
+      setStatus(`About to run line ${currentStep.line}${moveText}`);
+    } else {
+      elements.tracePosition.textContent = stepCount ? `After step ${stepCount} of ${stepCount}` : "No steps";
+      setStatus(describeOutcome(result));
+    }
+  } else {
+    setStatus(describeOutcome(result));
+  }
+}
+
+function describeOutcome(result) {
+  switch (result.status) {
+    case "finished": return "Finished without errors";
+    case "error": return "Stopped by an error";
+    case "needs_input": return "Waiting for input for catch()";
+    case "stopped": return "Stopped by the IDE";
+    default: return "The interpreter crashed";
+  }
+}
+
+function renderTerminal(result, atEnd) {
+  const terminal = elements.terminal;
+  terminal.textContent = "";
+  if (!result) {
+    const placeholder = document.createElement("div");
+    placeholder.className = "terminal-placeholder";
+    placeholder.textContent = state.isWaitingForServer ? "" : "Output appears here after Run.";
+    terminal.appendChild(placeholder);
+    return;
+  }
+
+  const appendEntry = (kind, text, extraClassName) => {
+    const entryElement = document.createElement("div");
+    entryElement.className = `terminal-entry kind-${kind}` + (extraClassName ? ` ${extraClassName}` : "");
+    entryElement.textContent = text === "" ? "​" : text;
+    terminal.appendChild(entryElement);
+    return entryElement;
+  };
+
+  for (const entry of result.output) {
+    // entry.step is the step that was running when the line was printed, so a
+    // line is visible once the trace has moved past that step.
+    if (!atEnd && entry.step >= state.traceCursor) continue;
+    const entryElement = appendEntry(entry.kind, entry.text);
+    if (entry.kind === "error" && entry.line) {
+      entryElement.title = "Go to this line";
+      entryElement.addEventListener("click", () => moveCaretToLine(entry.line, entry.column));
+    }
+  }
+
+  if (atEnd) {
+    if (result.status === "finished") appendEntry("system", "— battle finished, exit code 0 —");
+    else if (result.status === "error") appendEntry("system", "— stopped by an error, exit code 1 —", "is-problem");
+    else if (result.status === "stopped" || result.status === "crashed") appendEntry("system", result.message, "is-problem");
+  }
+  terminal.scrollTop = terminal.scrollHeight;
+}
+
+function typeBadgesHtml(pokeTypes) {
+  if (!pokeTypes || !pokeTypes.length) return '<span class="box-slot-index">no type</span>';
+  return pokeTypes
+    .map(pokeType => `<span class="type-badge" style="color: var(--type-${escapeHtml(pokeType)})">${escapeHtml(pokeType)}</span>`)
+    .join("/");
+}
+
+function valueHtml(datatype, valueText) {
+  if (datatype === "string") return escapeHtml(JSON.stringify(valueText));
+  if (datatype === "unown") return escapeHtml(`'${valueText}'`);
+  return escapeHtml(valueText);
+}
+
+function renderVariables(result) {
+  const container = elements.variables;
+  if (!state.isTracing || !result) {
+    container.innerHTML = '<div class="variables-placeholder">Start a trace to watch every variable\'s value and Pokemon type change.</div>';
+    return;
+  }
+  const variableList = variablesAtCursor();
+  if (!variableList.length) {
+    container.innerHTML = '<div class="variables-placeholder">No variables yet.</div>';
+    return;
+  }
+  let rowsHtml = "";
+  for (const variable of variableList) {
+    const previousJson = state.previousVariablesByName.get(variable.name);
+    const hasChanged = previousJson !== JSON.stringify(variable);
+    let typeHtml = "";
+    let datatypeText = variable.datatype || "";
+    let valueCellHtml = "";
+    if (variable.kind === "box") {
+      datatypeText = `box of ${variable.datatype}`;
+      typeHtml = `<span class="box-slot-index">count ${variable.elements.length}</span>`;
+      valueCellHtml = variable.elements.length
+        ? variable.elements.map((element, slotIndex) =>
+            `<span class="box-slot"><span class="box-slot-index">[${slotIndex}]</span> ${typeBadgesHtml(element.poke_types)}: ${valueHtml(variable.datatype, element.value)}</span>`).join("")
+        : '<span class="box-slot-index">empty</span>';
+    } else if (variable.kind === "variable") {
+      typeHtml = typeBadgesHtml(variable.poke_types);
+      valueCellHtml = valueHtml(variable.datatype, variable.value);
+    }
+    rowsHtml += `<tr class="${hasChanged ? "is-changed" : ""}"><td>${escapeHtml(variable.name)}</td>`
+      + `<td>${typeHtml}</td><td class="datatype-cell">${escapeHtml(datatypeText)}</td>`
+      + `<td class="value-cell">${valueCellHtml}</td></tr>`;
+  }
+  container.innerHTML = "<table><thead><tr><th>Name</th><th>Pokemon type</th><th>Datatype</th><th>Value</th></tr></thead>"
+    + `<tbody>${rowsHtml}</tbody></table>`;
+}
+
+function updateControls() {
+  const isBusy = state.isWaitingForServer;
+  const stepCount = state.result ? state.result.steps.length : 0;
+  elements.runButton.disabled = isBusy;
+  elements.traceButton.disabled = isBusy || state.isTracing;
+  elements.stepBackButton.disabled = isBusy || state.traceCursor <= 0;
+  elements.stepForwardButton.disabled = isBusy || state.traceCursor >= stepCount;
+  elements.runToEndButton.disabled = isBusy || state.traceCursor >= stepCount;
+  elements.editorNote.textContent = state.isTracing ? "read-only during a trace" : "";
+}
+
+// ----------------------------------------------------------------------
+// events
+// ----------------------------------------------------------------------
+
+elements.sourceEditor.addEventListener("input", () => {
+  rememberSource();
+  if (state.result) clearResult();    // old error marks no longer match the text
+  else renderEditor(0, new Set());
+});
+elements.sourceEditor.addEventListener("scroll", synchronizeEditorScroll);
+elements.sourceEditor.addEventListener("keydown", event => {
+  if (elements.sourceEditor.readOnly) return;
+  if (event.key === "Tab" && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    event.preventDefault();
+    replaceSelectionInEditor(INDENT_TEXT);
+  } else if (event.key === "Enter" && !event.ctrlKey && !event.metaKey) {
+    // Keep the indentation of the current line; one level deeper after "{".
+    event.preventDefault();
+    const textBeforeCaret = elements.sourceEditor.value.slice(0, elements.sourceEditor.selectionStart);
+    const currentLineText = textBeforeCaret.slice(textBeforeCaret.lastIndexOf("\n") + 1);
+    const currentIndent = currentLineText.match(/^[ \t]*/)[0];
+    replaceSelectionInEditor("\n" + currentIndent + (/\{\s*$/.test(currentLineText) ? INDENT_TEXT : ""));
+  }
+});
+
+elements.uploadButton.addEventListener("click", () => elements.uploadInput.click());
+elements.uploadInput.addEventListener("change", () => {
+  loadFile(elements.uploadInput.files[0]);
+  elements.uploadInput.value = "";     // so the same file can be uploaded again
+});
+elements.downloadButton.addEventListener("click", downloadSource);
+elements.fileNameInput.addEventListener("change", rememberSource);
+elements.exampleSelect.addEventListener("change", () => {
+  if (elements.exampleSelect.value) openExample(elements.exampleSelect.value);
+  elements.exampleSelect.value = "";
+});
+
+elements.runButton.addEventListener("click", startRun);
+elements.traceButton.addEventListener("click", startTrace);
+elements.stepForwardButton.addEventListener("click", () => moveTraceCursor(state.traceCursor + 1));
+elements.stepBackButton.addEventListener("click", () => moveTraceCursor(state.traceCursor - 1));
+elements.runToEndButton.addEventListener("click", () => moveTraceCursor(Infinity));
+elements.stopTraceButton.addEventListener("click", stopTrace);
+elements.verboseCheckbox.addEventListener("change", () => {
+  // Battle text only adds lines; the steps stay the same, so a running trace
+  // is fetched again and stays on the step it was on.
+  if (state.isTracing && state.result && !state.isWaitingForServer) requestRun(true);
+});
+elements.inputRow.addEventListener("submit", event => {
+  event.preventDefault();
+  if (!state.isWaitingForServer) submitCatchInput(elements.catchInput.value);
+});
+
+document.addEventListener("keydown", event => {
+  if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+    event.preventDefault();
+    startRun();
+  } else if (event.key === "F10") {
+    event.preventDefault();
+    if (state.isTracing) moveTraceCursor(state.traceCursor + 1);
+    else startTrace();
+  } else if (event.key === "F9" && state.isTracing) {
+    event.preventDefault();
+    moveTraceCursor(state.traceCursor - 1);
+  } else if (event.key === "Escape" && state.isTracing) {
+    stopTrace();
+  }
+});
+
+// Dropping a .poke file anywhere on the page opens it.
+let dragDepth = 0;
+document.addEventListener("dragenter", event => {
+  event.preventDefault();
+  dragDepth += 1;
+  document.body.classList.add("is-dragging-file");
+});
+document.addEventListener("dragleave", () => {
+  dragDepth = Math.max(0, dragDepth - 1);
+  if (dragDepth === 0) document.body.classList.remove("is-dragging-file");
+});
+document.addEventListener("dragover", event => event.preventDefault());
+document.addEventListener("drop", event => {
+  event.preventDefault();
+  dragDepth = 0;
+  document.body.classList.remove("is-dragging-file");
+  if (event.dataTransfer && event.dataTransfer.files.length) loadFile(event.dataTransfer.files[0]);
+});
+
+// ----------------------------------------------------------------------
+// start
+// ----------------------------------------------------------------------
+
+let savedSource = null;
+try {
+  savedSource = localStorage.getItem(SAVED_SOURCE_KEY);
+  const savedFileName = localStorage.getItem(SAVED_FILE_NAME_KEY);
+  if (savedFileName) elements.fileNameInput.value = savedFileName;
+} catch (storageError) { /* start with the starter program */ }
+elements.sourceEditor.value = savedSource !== null && savedSource !== "" ? savedSource : STARTER_PROGRAM;
+render();
+loadExampleList();
+</script>
+</body>
+</html>
