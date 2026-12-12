@@ -1,5 +1,11 @@
 # Pokemon-type language interpreter
+## Run in an IDE:
+```
+python ide.py
+```
+Runs on browser.
 
+## Run in terminal:
 ```
 python interpreter.py program.poke      run a program
 python interpreter.py program.poke --verbose    also narrate every type battle
