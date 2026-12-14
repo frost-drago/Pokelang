@@ -1,0 +1,52 @@
+//Eeevee define
+water string Vaporeon = " Vaporeon";
+grass string Leafeon = " Leafeon";
+dark string Umbreon = " Umbreon";
+electric string Jolteon = " Jolteon";
+psychic string Espeon = " Espeon";
+
+
+
+//string define
+normal string pokedexInstruction = "Welcome to Quiz";
+
+normal string question = "who will win?";
+
+normal string optionA = " A. " ;
+normal string optionB = " B. " ;
+normal string or = " or ";
+normal string correct = "correct!";
+normal string wrong = "wrong!";
+normal string A = "A";
+normal string B = "B";
+
+//Simple quiz
+cry(question + Vaporeon + or + Leafeon);
+cry(optionA + Vaporeon + optionB + Leafeon);
+normal string answer = catch();
+
+encounter(Vaporeon @< Leafeon && answer == A){
+    cry(correct);
+    
+    cry(question + Umbreon + or + Espeon);
+    cry(optionA + Umbreon + optionB + Espeon);
+    normal string answer2 = catch();
+    
+    encounter(Umbreon @> Espeon && answer2 == A){
+        cry(wrong);
+        }
+    flee{
+        cry(correct);
+        }
+    }
+flee{
+    cry(wrong);
+    }
+
+    
+    
+
+
+
+
+
