@@ -25,7 +25,7 @@ cry(question + Vaporeon + or + Leafeon);
 cry(optionA + Vaporeon + optionB + Leafeon);
 normal string answer = catch();
 
-encounter(Vaporeon @< Leafeon && answer == A){
+encounter(Vaporeon @< Leafeon && answer == B){
     cry(correct);
     
     cry(question + Umbreon + or + Espeon);
