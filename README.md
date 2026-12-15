@@ -32,7 +32,7 @@ Literals and catch() have no Pokemon type, so they never battle and print nothin
 
 | File | What it does |
 | --- | --- |
-| `lexer.py`, `parser.py`, `poke_ast.py`, `pokelang.lark`, `pokelang.ebnf` | Yours, unchanged |
+| `lexer.py`, `parser.py`, `poke_ast.py`, `pokelang.lark`, `pokelang.ebnf` | Building blocks |
 | `semantic.py` | Everything the sheet calls SEMANTIC ERROR, checked before the program runs |
 | `interpreter.py` | Runs the checked AST; everything the sheet calls RUNTIME ERROR |
 | `type_chart.py` | The 18-type chart and the effectiveness multiplier |
